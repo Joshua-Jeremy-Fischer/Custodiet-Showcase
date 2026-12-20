@@ -16,7 +16,7 @@
 **A visual, evidence-driven portfolio showcase of an independently engineered AI security & governance platform.**  
 Every screenshot below was captured directly from a running isolated CUSTODIET deployment — no mockups, no fabricated outputs, no simulated security checks.
 
-[Motivation](#-1-introduction--engineering-motivation) · [Architecture](#-2-high-level-product-architecture) · [App Walkthrough](#-3-application-walkthrough-13-screens) · [16 Security Demos](#-4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#-5-verified-security-testing-results) · [Tech Stack](#-6-technology-stack--engineering-skills) · [Limitations](#-7-known-limitations)
+[Motivation](#1-introduction--engineering-motivation) · [Architecture](#2-high-level-product-architecture) · [App Walkthrough](#3-application-walkthrough-13-screens) · [16 Security Demos](#4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#5-verified-security-testing-results) · [Tech Stack](#6-technology-stack--engineering-skills) · [Limitations](#7-known-limitations)
 
 </div>
 
@@ -27,7 +27,7 @@ Every screenshot below was captured directly from a running isolated CUSTODIET d
 
 ---
 
-## 🎯 1. Introduction & Engineering Motivation
+## 1. Introduction & Engineering Motivation
 
 > **Prompt engineering is not an authorization boundary.**
 
@@ -45,7 +45,7 @@ I built **CUSTODIET** from the ground up to answer one hard engineering question
 
 ---
 
-## 🏗️ 2. High-Level Product Architecture
+## 2. High-Level Product Architecture
 
 CUSTODIET enforces a strict separation between **untrusted AI reasoning** and the **deterministic Trusted Computing Base (TCB)**. The LLM never holds credentials, never invokes privileged tools directly, and can never alter security state.
 
@@ -95,7 +95,7 @@ flowchart LR
 
 ---
 
-## 🖥️ 3. Application Walkthrough (13 Screens)
+## 3. Application Walkthrough (13 Screens)
 
 Before diving into live attack and enforcement demonstrations, here is a full visual tour of the **CUSTODIET Control Assurance Console** (React 18 + TypeScript + Tailwind CSS + TanStack Query, served behind a hardened Go production SPA proxy with strict CSP and session-isolated token validation).
 
@@ -163,7 +163,7 @@ Reports live PostgreSQL reachability, `17/17 forced` RLS table verification, con
 
 ---
 
-## 🔐 4. Practical Security Demonstrations (16 Scenarios · 36 Screenshots)
+## 4. Practical Security Demonstrations (16 Scenarios · 36 Screenshots)
 
 Every demonstration below was executed live against an isolated synthetic CUSTODIET stack (Go gateway + SPA proxy + PostgreSQL 16.4 + local Ollama) to prove the security mechanisms under real operating conditions.
 
@@ -194,7 +194,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 ---
 
 #### 3. Human Approval Enforcement (Cryptographically Bound Single-Use Approval)
-> **What it is:** A `HIGH`-risk `db_write` action (`demo.export_audit_bundle`) blocked until a human reviewer signs a Cryptographically Bound User Approval (CBUA).  
+> **What it is:** A `HIGH`-risk `db_write` action (`audit.export_bundle`) blocked until a human reviewer signs a Cryptographically Bound User Approval (CBUA).  
 > **Why it matters:** Plain "human-in-the-loop" checkboxes can be bypassed if an agent alters arguments or targets after approval. Binding the approval cryptographically to the exact action digest eliminates bait-and-switch attacks.  
 > **What I implemented:** Ed25519 CBUA tokens bound to `SHA-256(JCS(tenant, actor, tool, manifest_digest, args_hash, resource_ref, policy_digest))`, atomically persisted and linked to a durable `execution_intent` with distinct pre-dispatch and completion evidence records.  
 > **What the observed result demonstrates:** Without approval, the gateway returns `HTTP 403 REQUIRE_APPROVAL`; with a valid CBUA signed by `secops-reviewer@custodiet.local`, the action succeeds (`HTTP 200 ALLOW`) and records a durable `SUCCEEDED` intent in the Execution Center.
@@ -359,7 +359,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 
 ---
 
-## ✅ 5. Verified Security Testing Results
+## 5. Verified Security Testing Results
 
 | Verification Gate | Environment | Observed Result |
 | --- | --- | --- |
@@ -374,7 +374,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 
 ---
 
-## 🧰 6. Technology Stack & Engineering Skills
+## 6. Technology Stack & Engineering Skills
 
 | Domain | Technologies & Engineering Practices Demonstrated |
 | --- | --- |
@@ -389,7 +389,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 
 ---
 
-## ⚠️ 7. Known Limitations
+## 7. Known Limitations
 
 Engineering credibility requires stating boundaries clearly:
 
