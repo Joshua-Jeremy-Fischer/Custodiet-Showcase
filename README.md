@@ -234,7 +234,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 > **What it is:** An authenticated workload in `tenant-beta` attempting to read `custodiet-demo` evidence/executions and invoke `custodiet-demo`'s pinned tool manifest, verified at both the HTTP API and direct PostgreSQL SQL layers.  
 > **Why it matters:** Multi-tenant security platforms fail catastrophically if a single missing `WHERE` clause leaks another tenant's audit data or execution capabilities.  
 > **What I implemented:** Token-derived tenant scoping in all API handlers combined with PostgreSQL `FORCE ROW LEVEL SECURITY` using transaction-local `SET LOCAL app.tenant_id` under a `NOSUPERUSER NOBYPASSRLS` application role.  
-> **What the observed result demonstrates:** `tenant-beta` sees zero `custodiet-demo` records via API, is denied `HTTP 403` on cross-tenant tool invocation, and direct `psql` queries as `aegis_app` return only `tenant-beta`'s own single denial row (`1`), `22` rows for `custodiet-demo`, and `0` rows when `app.tenant_id` is unset.
+> **What the observed result demonstrates:** `tenant-beta` sees zero `custodiet-demo` records via API, is denied `HTTP 403` on cross-tenant tool invocation, and direct `psql` queries as `custodiet_app` return only `tenant-beta`'s own single denial row (`1`), `custodiet-demo`'s own records (`3`), and `0` rows when `app.tenant_id` is unset.
 
 ![Scenario 06 — Cross-Tenant API Rejection](assets/demonstrations/02-containment-and-isolation/06a-cross-tenant-api-denied.png)
 ![Scenario 06 — Cross-Tenant SQL RLS](assets/demonstrations/02-containment-and-isolation/06b-cross-tenant-sql-rls.png)
@@ -255,8 +255,8 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 #### 8. Detection of Synthetic Evidence Tampering
 > **What it is:** Two tamper simulations: (1) mutating a single field (`DENY` → `ALLOW`) in an exported synthetic ledger and running `custodiet-verify`, and (2) attempting direct `UPDATE` and `DELETE` on PostgreSQL `evidence_records`.  
 > **Why it matters:** Tamper-evident logging must both prevent casual database mutation and deterministically expose any post-export falsification.  
-> **What I implemented:** Defense-in-depth immutability: least-privilege RBAC revoking `UPDATE`/`DELETE` from `aegis_app`, a `BEFORE UPDATE OR DELETE` PostgreSQL trigger (`prevent_evidence_mutation`) blocking even the `postgres` owner, and fail-closed offline leaf/signature recomputation.  
-> **What the observed result demonstrates:** Flipping `DENY` → `ALLOW` on `seq_id=2` causes `custodiet-verify` to exit `1` (`VERIFICATION FAILED: tampered record at seq_id 2`), and PostgreSQL blocks `UPDATE`/`DELETE` for both `aegis_app` (`permission denied`) and `postgres` (`evidence_records is append-only`).
+> **What I implemented:** Defense-in-depth immutability: least-privilege RBAC revoking `UPDATE`/`DELETE` from `custodiet_app`, a `BEFORE UPDATE OR DELETE` PostgreSQL trigger (`prevent_evidence_mutation`) blocking even the `postgres` owner, and fail-closed offline leaf/signature recomputation.  
+> **What the observed result demonstrates:** Flipping `DENY` → `ALLOW` on `seq_id=2` causes `custodiet-verify` to exit `1` (`VERIFICATION FAILED: tampered record at seq_id 2`), and PostgreSQL blocks `UPDATE`/`DELETE` for both `custodiet_app` (`permission denied`) and `postgres` (`evidence_records is append-only`).
 
 ![Scenario 08 — Offline Tamper Detection](assets/demonstrations/03-evidence-and-resilience/08a-tamper-detection-offline.png)
 ![Scenario 08 — Append-Only Database Immutability](assets/demonstrations/03-evidence-and-resilience/08b-append-only-trigger-db.png)
@@ -337,8 +337,8 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 #### 15. Successful PostgreSQL RLS Verification
 > **What it is:** Live runtime telemetry and direct PostgreSQL system-catalog auditing of Row-Level Security and least-privilege grants.  
 > **Why it matters:** Database isolation controls must be continuously verified against live catalog state so schema migrations can never silently weaken tenant boundaries.  
-> **What I implemented:** A single authoritative 17-table `TenantRLSTables` registry shared by `/v1/grc/health`, continuous assurance probes, and drift detection, checking both `relrowsecurity` and `relforcerowsecurity` plus `aegis_app` privilege restrictions.  
-> **What the observed result demonstrates:** System Health reports `17/17 forced`, and `psql` confirms all 17 tenant tables enforce `FORCE RLS`, `aegis_app` has `rolsuper = f, rolbypassrls = f`, and `UPDATE`/`DELETE` on `evidence_records` are both `f`.
+> **What I implemented:** A single authoritative 17-table `TenantRLSTables` registry shared by `/v1/grc/health`, continuous assurance probes, and drift detection, checking both `relrowsecurity` and `relforcerowsecurity` plus `custodiet_app` privilege restrictions.  
+> **What the observed result demonstrates:** System Health reports `17/17 forced`, and `psql` on `custodiet` confirms all 17 tenant tables enforce `FORCE RLS`, `custodiet_app` has `rolsuper = f, rolbypassrls = f`, `UPDATE`/`DELETE` on `evidence_records` are both `f`, and `pg_policies` enforces `(tenant_id = current_setting('app.tenant_id'::text, true))`.
 
 ![Scenario 15 — System Health RLS UI](assets/demonstrations/02-containment-and-isolation/15a-rls-health-ui.png)
 ![Scenario 15 — PostgreSQL RLS Catalog SQL](assets/demonstrations/02-containment-and-isolation/15b-rls-catalog-sql.png)
