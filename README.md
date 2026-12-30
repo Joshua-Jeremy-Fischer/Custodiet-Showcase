@@ -24,11 +24,10 @@ Every screenshot below was captured directly from a running isolated CUSTODIET d
 
 ## 🎬 Live Video Walkthrough (2:49)
 
-> [!TIP]
-> **Full live walkthrough — no mocks, no synthetic broker.** Running in `CUSTODIET_ENV=production` with `CUSTODIET_BROKER=operational`, real PostgreSQL 16 (`FORCE RLS 17/17`), embedded OPA/Rego, `custodiet-mcp-ops`, and local Ollama (`CyberCrew/notmythos-8b:latest`).
 
-<!-- VIDEO_PLACEHOLDER: Replace https://REPLACE_WITH_VIDEO_URL with your hosted CUSTODIET-Showcase-Final.mp4 link (or drag & drop the MP4 directly into GitHub's README editor) -->
-[![Watch CUSTODIET Live Showcase (2:49)](assets/video-thumbnail.png)](https://REPLACE_WITH_VIDEO_URL)
+
+https://github.com/user-attachments/assets/296bb45f-93a9-46d7-80df-f21920f81204
+
 
 | Timestamp | Scene | What Happens Live |
 | --- | --- | --- |
