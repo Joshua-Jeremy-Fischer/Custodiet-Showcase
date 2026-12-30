@@ -16,9 +16,27 @@
 **A visual, evidence-driven portfolio showcase of an independently engineered AI security & governance platform.**  
 Every screenshot below was captured directly from a running isolated CUSTODIET deployment — no mockups, no fabricated outputs, no simulated security checks.
 
-[Motivation](#1-introduction--engineering-motivation) · [Architecture](#2-high-level-product-architecture) · [App Walkthrough](#3-application-walkthrough-13-screens) · [16 Security Demos](#4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#5-verified-security-testing-results) · [Tech Stack](#6-technology-stack--engineering-skills) · [Limitations](#7-known-limitations)
+[Live Video](#-live-video-walkthrough-249) · [Motivation](#1-introduction--engineering-motivation) · [Architecture](#2-high-level-product-architecture) · [App Walkthrough](#3-application-walkthrough-13-screens) · [16 Security Demos](#4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#5-verified-security-testing-results) · [Tech Stack](#6-technology-stack--engineering-skills) · [Limitations](#7-known-limitations)
 
 </div>
+
+---
+
+## 🎬 Live Video Walkthrough (2:49)
+
+> [!TIP]
+> **Full live walkthrough — no mocks, no synthetic broker.** Running in `CUSTODIET_ENV=production` with `CUSTODIET_BROKER=operational`, real PostgreSQL 16 (`FORCE RLS 17/17`), embedded OPA/Rego, `custodiet-mcp-ops`, and local Ollama (`CyberCrew/notmythos-8b:latest`).
+
+<!-- VIDEO_PLACEHOLDER: Replace https://REPLACE_WITH_VIDEO_URL with your hosted CUSTODIET-Showcase-Final.mp4 link (or drag & drop the MP4 directly into GitHub's README editor) -->
+[![Watch CUSTODIET Live Showcase (2:49)](assets/video-thumbnail.png)](https://REPLACE_WITH_VIDEO_URL)
+
+| Timestamp | Scene | What Happens Live |
+| --- | --- | --- |
+| `0:00` | **Intro & Threat Model** | Why prompt-only guardrails fail against a single prompt injection |
+| `0:18` | **Command Center & System Health** | Live PostgreSQL 16, `17/17 FORCE RLS`, pinned OPA policy digest, Ollama & MCP |
+| `0:36` | **Live Attack & Evidence Explorer** | Rogue agent fires unpinned tool + `/etc/shadow` canary → immediate `403 DENY` logged in verified Merkle chain |
+| `1:02` | **Agent Governance** | Monotonic degradation auto-escalates `showcase-rogue-agent` to `CONTAINED` (risk score `100`) |
+| `1:42` | **AI GRC Analyst (Live Ollama)** | Local cybersecurity model (`CyberCrew/notmythos-8b:latest`) analyzes real tenant evidence with zero enforcement authority |
 
 ---
 
@@ -370,7 +388,9 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 | **Secret Scanning** | Gitleaks (working tree + full Git history, CI) | **PASS** — 0 leaked credentials |
 | **Filesystem & Release Image Scan** | Trivy (`vuln,secret,misconfig` on FS; `vuln,secret` on distroless image, CI) | **PASS** — 0 HIGH / CRITICAL findings |
 | **SBOM Generation** | Syft CycloneDX JSON (repository + release image, CI) | **PASS** — generated and archived per CI run |
-| **Live Browser & Ollama E2E** | Playwright (Edge) + live PostgreSQL 16.4 + Ollama `CyberCrew/notmythos-8b:latest` | **PASS** — 13 UI views + 16 live security demonstrations captured |
+| **OperationalBroker & Live 8-Step Acceptance** | `CUSTODIET_ENV=production`, `CUSTODIET_BROKER=operational`, PostgreSQL 16.6, Ollama, `custodiet-mcp-ops`, `custodiet-anchor` | **PASS (8/8)** — real DB/MCP tool execution, model-initiated PEP execution (`Tainted: true`), `custodiet-verify` (`VERIFIED OK: 6 evidence records and signed checkpoint intact`), restart continuity & `0`-record cross-tenant isolation |
+| **Live PostgreSQL Outage & Recovery** | Native PostgreSQL 16.6 (`pg_ctl stop -m fast` → restart) + live gateway | **PASS** — `GET /v1/health` transitions `HTTP 200` → `HTTP 503` (fail-closed) → `HTTP 200` on recovery |
+| **Live Browser & Ollama E2E** | Playwright (Edge) + live PostgreSQL 16.4/16.6 + Ollama `CyberCrew/notmythos-8b:latest` | **PASS** — 13 UI views + 16 live security demonstrations + 2:49 live video walkthrough captured |
 
 ---
 
@@ -380,9 +400,9 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 | --- | --- |
 | **Security Architecture & Policy** | Policy Enforcement Point (PEP), embedded **Open Policy Agent (OPA / Rego)**, fail-closed authorization, monotonic degradation FSM, server-side canary tripwires, RFC 8693 delegation scope intersection |
 | **Applied Cryptography** | **Ed25519** (RFC 8032) signing & verification, **RFC 8785 JCS** canonical JSON, **SHA-256 Merkle chains**, Cryptographically Bound Single-Use Approvals (CBUA), offline verification CLI, signed external checkpoints |
-| **Backend & Systems Engineering** | **Go 1.27**, concurrency & race safety (`-race`), bounded context deadlines & reverse-proxy streaming budgets, graceful shutdown, subprocess lifecycle & stdio pipe bounds |
+| **Backend & Systems Engineering** | **Go 1.27**, `OperationalBroker` (PostgreSQL RLS adapters, pinned stdio MCP, SSRF-safe HTTP webhooks with `Idempotency-Key`), standalone `custodiet-anchor` & `custodiet-mcp-ops` binaries, concurrency & race safety (`-race`), bounded context deadlines & reverse-proxy streaming budgets |
 | **Database Security** | **PostgreSQL 16**, `ENABLE` + `FORCE ROW LEVEL SECURITY` across 17 tenant tables, `NOSUPERUSER NOBYPASSRLS` least-privilege roles, atomic conditional `UPDATE`s, advisory transaction locks, append-only immutability triggers |
-| **AI & Agentic Security** | Local **Ollama** integration, prompt-injection structural containment (LLM outside TCB), citation allow-listing against retrieved evidence, governed read-only tools, **MCP** schema pinning & tenant isolation |
+| **AI & Agentic Security** | Local **Ollama** integration, prompt-injection structural containment (LLM outside TCB), citation allow-listing against retrieved evidence, model-initiated schema-pinned **MCP** tools & PEP-governed `POST /v1/grc/ai/execute` (unconditionally `Tainted: true`) |
 | **GRC & Audit Standards** | Continuous Control Assurance (`AGRC-001`–`AGRC-010`), **OSCAL 1.1.2** & **OCSF 1.2.0** machine-readable exports, SOC 2 / ISO 27001 / NIST CSF 2.0 / NIST AI RMF / OWASP ASI mappings |
 | **Frontend & Browser Security** | **React 18**, **TypeScript 5.7**, **Vite 8**, Tailwind CSS, TanStack Query session-cache isolation, pre-activation token validation, strict CSP & security headers, **Playwright** E2E automation |
 | **DevSecOps & Supply Chain** | Multi-stage **distroless** (`nonroot`) Docker builds, SHA-pinned **GitHub Actions**, **Gitleaks**, **Trivy**, **govulncheck**, **Syft** CycloneDX SBOMs, structured external security review remediation |
@@ -399,4 +419,4 @@ Engineering credibility requires stating boundaries clearly:
 4. **No Exactly-Once Side-Effect Claim:** Distributed broker calls can fail ambiguously after dispatch; CUSTODIET records `UNKNOWN_OUTCOME` honestly rather than fabricating success or failure.
 5. **Taint Provenance Boundary:** Agent-declared `tainted: false` cannot weaken `MEDIUM` approval requirements by default, but CUSTODIET does not perform compiler-level data-flow taint tracking across arbitrary external agent runtimes.
 6. **Unsigned Container Provenance:** The distroless release image is scanned by Trivy with CycloneDX SBOMs generated per CI run, but cryptographic image signing (e.g. Cosign / SLSA provenance) is not yet implemented.
-7. **Synthetic Demonstration Broker:** The demonstrations use a synthetic, side-effect-free execution broker; production adoption requires integrating a domain-specific isolated execution broker and external identity provider.
+7. **Production Hosting & External Infrastructure:** `CUSTODIET_BROKER=operational` is now the production default (`synthetic` is rejected outside `CUSTODIET_ENV=development`), and production Docker Compose, Kubernetes, TLS/HSTS, and `custodiet-anchor` configurations are included — however, public multi-tenant SaaS operation still requires an external cloud cluster with CA-issued TLS, KMS/HSM key custody, an independently hosted checkpoint anchor, and third-party security sign-off.
