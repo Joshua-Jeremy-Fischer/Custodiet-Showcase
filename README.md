@@ -1,7 +1,3 @@
-
-
-https://github.com/user-attachments/assets/68c562d9-a5f6-449a-9aa4-3847e2607bb0
-
 <div align="center">
 
 # 🛡️ CUSTODIET
@@ -20,32 +16,23 @@ https://github.com/user-attachments/assets/68c562d9-a5f6-449a-9aa4-3847e2607bb0
 **A visual, evidence-driven portfolio showcase of an independently engineered AI security & governance platform.**  
 Every screenshot below was captured directly from a running isolated CUSTODIET deployment — no mockups, no fabricated outputs, no simulated security checks.
 
-[Live Video](#-live-video-walkthrough-249) · [Motivation](#1-introduction--engineering-motivation) · [Architecture](#2-high-level-product-architecture) · [App Walkthrough](#3-application-walkthrough-13-screens) · [16 Security Demos](#4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#5-verified-security-testing-results) · [Tech Stack](#6-technology-stack--engineering-skills) · [Limitations](#7-known-limitations)
+[Live Videos](#-live-video-walkthroughs) · [Motivation](#1-introduction--engineering-motivation) · [Architecture](#2-high-level-product-architecture) · [App Walkthrough](#3-application-walkthrough-13-screens) · [16 Security Demos](#4-practical-security-demonstrations-16-scenarios--36-screenshots) · [Verification](#5-verified-security-testing-results) · [Tech Stack](#6-technology-stack--engineering-skills) · [Limitations](#7-known-limitations)
 
 </div>
 
 ---
 
-## 🎬 Live Video Walkthrough (2:49) 
+## 🎬 Live Video Walkthroughs
 
+> [!TIP]
+> **Full live walkthroughs — no mocks, no synthetic broker.** Recorded directly against `CUSTODIET_ENV=production` with `CUSTODIET_BROKER=operational`, real PostgreSQL 16 (`17/17 FORCE RLS`), embedded OPA/Rego, `custodiet-mcp-ops`, and local Ollama (`CyberCrew/notmythos-8b:latest`).
 
-
-
-
-Uploading CUSTODIET-Showcase-Final-1080p.mp4…
-
-
-
-
-
-Uploading CUSTODIET-Showcase-DE-Final-1080p.mp4…
-
-
-
-
+### 🇬🇧 English Walkthrough (2:49)
 
 https://github.com/user-attachments/assets/296bb45f-93a9-46d7-80df-f21920f81204
 
+<details>
+<summary>📋 Chapter Timestamps — English (2:49)</summary>
 
 | Timestamp | Scene | What Happens Live |
 | --- | --- | --- |
@@ -54,6 +41,25 @@ https://github.com/user-attachments/assets/296bb45f-93a9-46d7-80df-f21920f81204
 | `0:36` | **Live Attack & Evidence Explorer** | Rogue agent fires unpinned tool + `/etc/shadow` canary → immediate `403 DENY` logged in verified Merkle chain |
 | `1:02` | **Agent Governance** | Monotonic degradation auto-escalates `showcase-rogue-agent` to `CONTAINED` (risk score `100`) |
 | `1:42` | **AI GRC Analyst (Live Ollama)** | Local cybersecurity model (`CyberCrew/notmythos-8b:latest`) analyzes real tenant evidence with zero enforcement authority |
+
+</details>
+
+### 🇩🇪 Deutsches Showcase (4:50)
+
+https://github.com/user-attachments/assets/68c562d9-a5f6-449a-9aa4-3847e2607bb0
+
+<details>
+<summary>📋 Kapitelübersicht — Deutsch (4:50)</summary>
+
+| Zeitstempel | Kapitel | Was live gezeigt wird |
+| --- | --- | --- |
+| `0:00` | **Intro – Was ist CUSTODIET?** | Warum reine Prompt-Guardrails nicht reichen und wie deterministische Agent-Security funktioniert |
+| `1:02` | **Sicherheits-Gateway & 3 Schutzschichten** | OPA-Policies, SHA-256 Manifest-Pinning und kryptografisch signierte Merkle-Chain |
+| `1:49` | **System Health & Live-Stack** | Erreichbares PostgreSQL 16 (`17/17 FORCE RLS`), Tenant-Status und Uptime |
+| `2:20` | **Live-Angriff & Agent Governance** | Angriffsskript wird live geblockt → automatische Eskalation auf `CONTAINED` (Risk Score `100`) |
+| `3:00` | **AI GRC Analyst (lokales Ollama) & Outro** | Lokales `CyberCrew/notmythos-8b:latest` analysiert echte Tenant-Evidenz mit verifizierten Citations |
+
+</details>
 
 ---
 
@@ -407,7 +413,7 @@ Every demonstration below was executed live against an isolated synthetic CUSTOD
 | **SBOM Generation** | Syft CycloneDX JSON (repository + release image, CI) | **PASS** — generated and archived per CI run |
 | **OperationalBroker & Live 8-Step Acceptance** | `CUSTODIET_ENV=production`, `CUSTODIET_BROKER=operational`, PostgreSQL 16.6, Ollama, `custodiet-mcp-ops`, `custodiet-anchor` | **PASS (8/8)** — real DB/MCP tool execution, model-initiated PEP execution (`Tainted: true`), `custodiet-verify` (`VERIFIED OK: 6 evidence records and signed checkpoint intact`), restart continuity & `0`-record cross-tenant isolation |
 | **Live PostgreSQL Outage & Recovery** | Native PostgreSQL 16.6 (`pg_ctl stop -m fast` → restart) + live gateway | **PASS** — `GET /v1/health` transitions `HTTP 200` → `HTTP 503` (fail-closed) → `HTTP 200` on recovery |
-| **Live Browser & Ollama E2E** | Playwright (Edge) + live PostgreSQL 16.4/16.6 + Ollama `CyberCrew/notmythos-8b:latest` | **PASS** — 13 UI views + 16 live security demonstrations + 2:49 live video walkthrough captured |
+| **Live Browser & Ollama E2E** | Playwright (Edge) + live PostgreSQL 16.4/16.6 + Ollama `CyberCrew/notmythos-8b:latest` | **PASS** — 13 UI views + 16 live security demonstrations + live EN (2:49) & DE (4:50) video walkthroughs captured |
 
 ---
 
